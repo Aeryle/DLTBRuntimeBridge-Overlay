@@ -1,0 +1,32 @@
+# Builds and publishes a release when a v* tag is pushed. CraneLoader and DLTBRuntimeBridge Restored read overlay.json.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+jobs:
+  release:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python tools/build.py
+      - run: python tools/make_release.py --tag "$TAG"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$TAG" dist/*.zip dist/overlay.json dist/SHA256SUMS.txt --verify-tag --generate-notes \
+            --title "DLTBRuntimeBridge-Overlay $TAG"

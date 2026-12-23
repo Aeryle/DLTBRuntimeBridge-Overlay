@@ -1,0 +1,121 @@
+/* SPDX-License-Identifier: MIT
+ *
+ * Every engine function the extension calls, by exported name.
+ *
+ * X(group, name, "decorated export")
+ *
+ * Nothing here is an address. The game exports its GUI and reflection classes
+ * by name from engine_x64_rwdi.dll, so a game update that moves code does not
+ * break these; an update that renames or removes one makes that group refuse to
+ * start. tools/make_release.py lists them all in overlay.json, so an
+ * installer can check a game build before it installs.
+ *
+ * Generated from the build this was written against (Steam 26402545), then
+ * kept by hand. The comment after each line is the undecorated signature.
+ */
+
+/* ---- GUI ---- */
+X(GUI, cmgr_get_instance, "?GetInstance@CManager@gui@@SAPEAV12@XZ") /* static CManager * CManager::GetInstance(void) */
+X(GUI, cmgr_get_all_display_lists, "?GetAllDisplayLists@CManager@gui@@QEBAXAEAV?$vector@PEAVCDisplayList@gui@@V?$heap_allocator@PEAVCDisplayList@gui@@@vector_allocators@ttl@@$00@ttl@@@Z") /* void CManager::GetAllDisplayLists(ttl::vector<CDisplayList *,ttl::vector_allocators::heap_allocator<CDisplayList *>,1> &)const */
+X(GUI, cmgr_get_display_list, "?GetDisplayList@CManager@gui@@QEAAPEAVCDisplayList@2@V?$string_const@D@ttl@@@Z") /* CDisplayList * CManager::GetDisplayList(cstr_const) */
+X(GUI, cmgr_get_update_lock, "?GetUpdateLock@CManager@gui@@QEAAAEAVsp_spincriticalsection_rec@@XZ") /* sp_spincriticalsection_rec & CManager::GetUpdateLock(void) */
+X(GUI, cmgr_world_to_screen, "?WorldToScreen@CManager@gui@@QEAA?AVvec2@@AEBVvec3@@W4EWindowType@2@@Z") /* vec2 CManager::WorldToScreen(vec3 const &,EWindowType) */
+X(GUI, cmgr_alt_camera_mtx, "?GetAlternateCameraCombinedMtx@CManager@gui@@QEBAAEBVmtx44@@XZ") /* mtx44 const & CManager::GetAlternateCameraCombinedMtx(void)const */
+X(GUI, cmgr_screen_width, "?GetScreenWidth@CManager@gui@@QEBAHW4EWindowType@2@@Z") /* int CManager::GetScreenWidth(EWindowType)const */
+X(GUI, cmgr_screen_height, "?GetScreenHeight@CManager@gui@@QEBAHW4EWindowType@2@@Z") /* int CManager::GetScreenHeight(EWindowType)const */
+X(GUI, cmgr_get_game_data, "?GetGameData@CManager@gui@@QEBAPEAVCGameData@2@XZ") /* CGameData * CManager::GetGameData(void)const */
+X(GUI, dl_get_name, "?GetName@CDisplayList@gui@@QEBA?AV?$string_const@D@ttl@@XZ") /* cstr_const CDisplayList::GetName(void)const */
+X(GUI, dl_is_active, "?IsActive@CDisplayList@gui@@QEBA_NXZ") /* bool CDisplayList::IsActive(void)const */
+X(GUI, dl_get_layer, "?GetLayer@CDisplayList@gui@@QEBAFXZ") /* short CDisplayList::GetLayer(void)const */
+X(GUI, dl_get_canvas, "?GetCanvas@CDisplayList@gui@@QEBAPEAVCCanva@2@XZ") /* CCanva * CDisplayList::GetCanvas(void)const */
+X(GUI, dl_get_window_type, "?GetWindowType@CDisplayList@gui@@QEBA?AW4EWindowType@2@XZ") /* EWindowType CDisplayList::GetWindowType(void)const */
+X(GUI, dl_is_in_scene, "?IsInScene@CDisplayList@gui@@QEBA_NXZ") /* bool CDisplayList::IsInScene(void)const */
+X(GUI, cel_get_children_vec, "?GetChildrenVec@CElement@gui@@QEBA?AV?$span@QEAVCElement@gui@@$0PPPPPPPP@@ttl@@XZ") /* ttl::span<CElement * const,4294967295> CElement::GetChildrenVec(void)const */
+X(GUI, cel_to_ielement, "?ToIElement@CElement@gui@@QEBAPEAVIElement@2@XZ") /* IElement * CElement::ToIElement(void)const */
+X(GUI, cel_from_ielement, "?FromIElement@CElement@gui@@SAPEAV12@PEAVIElement@2@@Z") /* static CElement * CElement::FromIElement(IElement *) */
+X(GUI, iobj_get_id, "?GetId@IObject@gui@@QEBA?AV?$string_const@D@ttl@@XZ") /* cstr_const IObject::GetId(void)const */
+X(GUI, iobj_get_name, "?GetName@IObject@gui@@QEBAPEBDXZ") /* char const * IObject::GetName(void)const */
+X(GUI, iobj_is_destroyed, "?IsDestroyed@IObject@gui@@QEBA_NXZ") /* bool IObject::IsDestroyed(void)const */
+X(GUI, iel_is_actually_visible, "?IsActuallyVisible@IElement@gui@@QEBA_NXZ") /* bool IElement::IsActuallyVisible(void)const */
+X(GUI, iel_get_actual_size, "?GetActualSize@IElement@gui@@QEAAAEBVvec3@@XZ") /* vec3 const & IElement::GetActualSize(void) */
+X(GUI, iel_get_actual_data_context, "?GetActualDataContext@IElement@gui@@QEBAPEAVCDataSource@2@XZ") /* CDataSource * IElement::GetActualDataContext(void)const */
+X(GUI, iel_get_data_context, "?GetDataContextExplicit@IElement@gui@@QEBAPEAVCDataSource@2@XZ") /* CDataSource * IElement::GetDataContextExplicit(void)const */
+X(GUI, iel_map_to_world, "?MapToWorld@IElement@gui@@QEAA?AVvec3@@AEBV3@@Z") /* vec3 IElement::MapToWorld(vec3 const &) */
+X(GUI, iel_map_to_local, "?MapToLocal@IElement@gui@@QEAA?AVvec3@@AEBV3@@Z") /* vec3 IElement::MapToLocal(vec3 const &) */
+X(GUI, icomp_create_component, "?CreateComponent@ICompositeElement@gui@@QEAAPEAVIComponent@2@AEBVCRTTI@@@Z") /* IComponent * ICompositeElement::CreateComponent(CRTTI const &) */
+X(GUI, icomp_get_components_count, "?GetComponentsCount@ICompositeElement@gui@@QEBAIXZ") /* unsigned int ICompositeElement::GetComponentsCount(void)const */
+X(GUI, icomp_get_component, "?GetComponent@ICompositeElement@gui@@QEBAPEAVIComponent@2@I@Z") /* IComponent * ICompositeElement::GetComponent(unsigned int)const */
+X(GUI, icomp_destroy_component, "?DestroyComponent@ICompositeElement@gui@@QEAAXPEAVIComponent@2@@Z") /* void ICompositeElement::DestroyComponent(IComponent *) */
+X(GUI, icmp_get_element, "?GetElement@IComponent@gui@@QEBAPEAVIElement@2@XZ") /* IElement * IComponent::GetElement(void)const */
+X(GUI, iel_get_actual_pos, "?GetActualPos@IElement@gui@@QEAAAEBVvec3@@XZ") /* vec3 const & IElement::GetActualPos(void) */
+X(GUI, iel_get_parent, "?GetParent@IElement@gui@@QEBAPEAVIGroup@2@XZ") /* IGroup * IElement::GetParent(void)const */
+X(GUI, iel_get_visible, "?GetVisible@IElement@gui@@QEBA_NXZ") /* bool IElement::GetVisible(void)const */
+X(GUI, cmgr_get_camera, "?GetCamera@CManager@gui@@QEBAPEAVGuiCamera@2@W4EWindowType@2@@Z") /* GuiCamera * CManager::GetCamera(EWindowType)const */
+
+/* ---- IM ---- */
+X(IM, iim_get_stti, "?GetSTTI@IIMComponent@gui@@SAPEAV?$CRTTIGameScript@VIIMComponent@gui@@@@XZ") /* static CRTTIGameScript<IIMComponent> * IIMComponent::GetSTTI(void) */
+X(IM, iim_vftable, "??_7IIMComponent@gui@@6BCRTTIObject@@@") /* const IIMComponent::`vftable'{for `CRTTIObject'} */
+X(IM, iim_draw, "?Draw@IIMComponent@gui@@UEAAXAEAVImmediateContext@2@M@Z") /* virtual void IIMComponent::Draw(ImmediateContext &,float) */
+X(IM, ic_clear, "?Clear@ImmediateContext@gui@@QEAAXXZ") /* void ImmediateContext::Clear(void) */
+X(IM, ic_on_draw_end, "?OnDrawEnd@ImmediateContext@gui@@QEAAXXZ") /* void ImmediateContext::OnDrawEnd(void) */
+X(IM, ic_push_transform, "?PushTransform@ImmediateContext@gui@@QEAAXXZ") /* void ImmediateContext::PushTransform(void) */
+X(IM, ic_pop_transform, "?PopTransform@ImmediateContext@gui@@QEAAXXZ") /* void ImmediateContext::PopTransform(void) */
+X(IM, ic_set_cursor_xy, "?SetCursorPosition@ImmediateContext@gui@@QEAAXMM@Z") /* void ImmediateContext::SetCursorPosition(float,float) */
+X(IM, ic_set_pivot_v2, "?SetPivotOffset@ImmediateContext@gui@@QEAAXAEBVvec2@@@Z") /* void ImmediateContext::SetPivotOffset(vec2 const &) */
+X(IM, ic_set_scale_xy, "?SetScale@ImmediateContext@gui@@QEAAXMM@Z") /* void ImmediateContext::SetScale(float,float) */
+X(IM, ic_clear_scale, "?ClearScale@ImmediateContext@gui@@QEAAXXZ") /* void ImmediateContext::ClearScale(void) */
+X(IM, ic_set_rotation_z, "?SetRotationZ@ImmediateContext@gui@@QEAAXM@Z") /* void ImmediateContext::SetRotationZ(float) */
+X(IM, ic_clear_rotation, "?ClearRotation@ImmediateContext@gui@@QEAAXXZ") /* void ImmediateContext::ClearRotation(void) */
+X(IM, ic_set_color_v4, "?SetColor@ImmediateContext@gui@@QEAAXAEBVvec4@@@Z") /* void ImmediateContext::SetColor(vec4 const &) */
+X(IM, ic_set_color_name, "?SetColor@ImmediateContext@gui@@QEAAXV?$string_const@D@ttl@@@Z") /* void ImmediateContext::SetColor(cstr_const) */
+X(IM, ic_set_opacity, "?SetOpacity@ImmediateContext@gui@@QEAAXM@Z") /* void ImmediateContext::SetOpacity(float) */
+X(IM, ic_set_blend_mode, "?SetBlendMode@ImmediateContext@gui@@QEAAXE@Z") /* void ImmediateContext::SetBlendMode(unsigned char) */
+X(IM, ic_set_font_family, "?SetFontFamily@ImmediateContext@gui@@QEAAXV?$string_const@D@ttl@@@Z") /* void ImmediateContext::SetFontFamily(cstr_const) */
+X(IM, ic_set_font_style, "?SetFontStyle@ImmediateContext@gui@@QEAAXV?$string_const@D@ttl@@@Z") /* void ImmediateContext::SetFontStyle(cstr_const) */
+X(IM, ic_set_font_size, "?SetFontSize@ImmediateContext@gui@@QEAAXM@Z") /* void ImmediateContext::SetFontSize(float) */
+X(IM, ic_set_text_align_x, "?SetTextAlignmentX@ImmediateContext@gui@@QEAAXE@Z") /* void ImmediateContext::SetTextAlignmentX(unsigned char) */
+X(IM, ic_set_text_align_y, "?SetTextAlignmentY@ImmediateContext@gui@@QEAAXE@Z") /* void ImmediateContext::SetTextAlignmentY(unsigned char) */
+X(IM, ic_set_text_outline, "?SetTextOutline@ImmediateContext@gui@@QEAAX_NM@Z") /* void ImmediateContext::SetTextOutline(bool,float) */
+X(IM, ic_set_text_outline_color, "?SetTextOutlineColor@ImmediateContext@gui@@QEAAXAEBVvec4@@@Z") /* void ImmediateContext::SetTextOutlineColor(vec4 const &) */
+X(IM, ic_set_text_shadow, "?SetTextDropShadow@ImmediateContext@gui@@QEAAX_NMM@Z") /* void ImmediateContext::SetTextDropShadow(bool,float,float) */
+X(IM, ic_set_text_shadow_color, "?SetTextDropShadowColor@ImmediateContext@gui@@QEAAXAEBVvec4@@@Z") /* void ImmediateContext::SetTextDropShadowColor(vec4 const &) */
+X(IM, ic_set_text_uppercase, "?SetTextUppercase@ImmediateContext@gui@@QEAAX_N@Z") /* void ImmediateContext::SetTextUppercase(bool) */
+X(IM, ic_set_char_spacing, "?SetCharacterSpacingAdjust@ImmediateContext@gui@@QEAAXM@Z") /* void ImmediateContext::SetCharacterSpacingAdjust(float) */
+X(IM, ic_clear_text_params, "?ClearTextParams@ImmediateContext@gui@@QEAAXXZ") /* void ImmediateContext::ClearTextParams(void) */
+X(IM, ic_draw_text, "?DrawText@ImmediateContext@gui@@QEAAXV?$string_const@D@ttl@@AEBVvec2@@_N@Z") /* void ImmediateContext::DrawText(cstr_const,vec2 const &,bool) */
+X(IM, ic_get_text_extents, "?GetTextExtents@ImmediateContext@gui@@QEAA?AVvec2@@V?$string_const@D@ttl@@AEBV3@_N@Z") /* vec2 ImmediateContext::GetTextExtents(cstr_const,vec2 const &,bool) */
+X(IM, ic_draw_image, "?DrawImage@ImmediateContext@gui@@QEAAXAEAVImageProxy@2@AEBVvec2@@_N22@Z") /* void ImmediateContext::DrawImage(ImageProxy &,vec2 const &,bool,bool,bool) */
+X(IM, ic_texture_exists, "?TextureExists@ImmediateContext@gui@@QEBA_NV?$string_const@D@ttl@@@Z") /* bool ImmediateContext::TextureExists(cstr_const)const */
+X(IM, ic_map_screen_to_local, "?MapScreenToLocal@ImmediateContext@gui@@QEAA?AVvec2@@V3@@Z") /* vec2 ImmediateContext::MapScreenToLocal(vec2) */
+X(IM, ic_begin_mask, "?BeginMask@ImmediateContext@gui@@QEAAXMM_N@Z") /* void ImmediateContext::BeginMask(float,float,bool) */
+X(IM, ic_end_mask, "?EndMask@ImmediateContext@gui@@QEAAXXZ") /* void ImmediateContext::EndMask(void) */
+X(IM, img_set, "?Set@ImageProxy@gui@@QEAA_NV?$string_const@D@ttl@@AEAVImmediateContext@2@@Z") /* bool ImageProxy::Set(cstr_const,ImmediateContext &) */
+X(IM, img_get_size, "?GetSize@ImageProxy@gui@@QEBAAEBVvec2@@XZ") /* vec2 const & ImageProxy::GetSize(void)const */
+X(IM, ic_draw_text_simple, "?DrawText@ImmediateContext@gui@@QEAAXV?$string_const@D@ttl@@@Z") /* void ImmediateContext::DrawText(cstr_const) */
+X(IM, ic_draw_image_auto, "?DrawImageAutoSize@ImmediateContext@gui@@QEAAXAEAVImageProxy@2@_N@Z") /* void ImmediateContext::DrawImageAutoSize(ImageProxy &,bool) */
+X(IM, fx_set, "?Set@EffectProxy@gui@@QEAA_NV?$string_const@D@ttl@@AEAVImmediateContext@2@@Z") /* bool EffectProxy::Set(cstr_const,ImmediateContext &) */
+X(IM, ic_begin_effect, "?BeginEffect@ImmediateContext@gui@@QEAAXAEAVEffectProxy@2@@Z") /* void ImmediateContext::BeginEffect(EffectProxy &) */
+X(IM, ic_end_effect, "?EndEffect@ImmediateContext@gui@@QEAAXXZ") /* void ImmediateContext::EndEffect(void) */
+X(IM, ic_set_pivot_v3, "?SetPivotOffset@ImmediateContext@gui@@QEAAXAEBVvec3@@@Z") /* void ImmediateContext::SetPivotOffset(vec3 const &) */
+
+/* ---- RTTI ---- */
+X(RTTI, crtti_find_field, "?FindField@CRTTI@@QEBAPEBVCRTTIField@@PEBD@Z") /* CRTTIField const * CRTTI::FindField(char const *)const */
+X(RTTI, crtti_get_class_name, "?GetClassNameA@CRTTI@@QEBAPEBDXZ") /* char const * CRTTI::GetClassNameA(void)const */
+X(RTTI, crtti_get_fields, "?GetFields@CRTTI@@QEBAAEBV?$vector@PEBVCRTTIField@@V?$heap_allocator@PEBVCRTTIField@@@vector_allocators@ttl@@$00@ttl@@XZ") /* ttl::vector<CRTTIField const *,ttl::vector_allocators::heap_allocator<CRTTIField const *>,1> const & CRTTI::GetFields(void)const */
+X(RTTI, crtti_from_class_by_name, "?FromClassByName@CRTTI@@QEBA_NPEBD@Z") /* bool CRTTI::FromClassByName(char const *)const */
+X(RTTI, crttifield_get_name, "?GetName@CRTTIField@@QEBAPEBDXZ") /* char const * CRTTIField::GetName(void)const */
+X(RTTI, crttifield_get_type, "?GetType@CRTTIField@@QEBA?AW4ERTTIType@@XZ") /* ERTTIType CRTTIField::GetType(void)const */
+X(RTTI, crttifield_get_value, "?GetValue@CRTTIField@@IEBA_NAEBVCRTTIObject@@AEAUVariant@1@@Z") /* bool CRTTIField::GetValue(CRTTIObject const &,CRTTIField::Variant &)const */
+X(RTTI, crttifield_get_data_range, "?GetDataRange@CRTTIField@@UEBA_NPEAI0@Z") /* virtual bool CRTTIField::GetDataRange(unsigned int *,unsigned int *)const */
+X(RTTI, crttifield_get_ptr_class, "?GetPtrClass@CRTTIField@@UEBAPEBVCRTTI@@XZ") /* virtual CRTTI const * CRTTIField::GetPtrClass(void)const */
+X(RTTI, crttifield_vftable, "??_7CRTTIField@@6B@") /* const CRTTIField::`vftable' */
+X(RTTI, variant_ctor, "??0Variant@CRTTIField@@QEAA@XZ") /* CRTTIField::Variant::Variant(void) */
+X(RTTI, variant_release, "?Release@Variant@CRTTIField@@QEAAXW4ERTTIType@@@Z") /* void CRTTIField::Variant::Release(ERTTIType) */
+X(RTTI, variant_to_string, "?ToString@Variant@CRTTIField@@QEBA?AV?$string_base@D@ttl@@PEBV2@@Z") /* ttl::string CRTTIField::Variant::ToString(CRTTIField const *)const */
+X(RTTI, gamedata_serialize, "?Serialize@CGameData@gui@@QEBA?AV?$string_base@D@ttl@@XZ") /* ttl::string CGameData::Serialize(void)const */
+X(RTTI, crttiobj_get_class_name, "?GetClassNameA@CRTTIObject@@QEBAPEBDXZ") /* char const * CRTTIObject::GetClassNameA(void)const */
+X(RTTI, crtti_find_field_at_offset, "?FindFieldAtOffset@CRTTI@@QEBAPEBVCRTTIField@@I@Z") /* CRTTIField const * CRTTI::FindFieldAtOffset(unsigned int)const */
+
+/* ---- engine_core_x64_rwdi.dll ---- */
+XCORE(RTTI, ttl_string_destroy, "?destroy@?$string_internals@D@ttl@@QEAAX_N@Z") /* void ttl::string_internals<char>::destroy(bool) */
+XCORE(MAP, mtx34_rotation_xyz, "?rotation_xyz@mtx34@@QEAAXMMM@Z") /* void mtx34::rotation_xyz(float,float,float) */
