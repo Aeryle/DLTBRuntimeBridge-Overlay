@@ -1,6 +1,6 @@
 # DLTBRuntimeBridge-Overlay
 
-An overlay renderer and a game-reading API for Lua mods, for *Dying Light: The Beast*.
+An overlay renderer and a game-reading API for Lua mods, for _Dying Light: The Beast_.
 
 It is a companion module to DLTBRuntimeBridge, not a change to it: a second `.asi` that sits next to the Bridge,
 registers with it as an ordinary client, and gives scripts three things the Bridge does not have:
@@ -19,31 +19,6 @@ Scripts are DLTBRuntimeCrane scripts. They need the Crane from
 `ext` table and timers); the original Crane cannot see it.
 
 Up to version 0.1.0 this module was called DLTBRuntimeBridgeExt.
-
-## Status: read this first
-
-**It draws in the game; whether map markers now sit exactly on the map is the open question.** What has and has not been checked:
-
-| | |
-|---|---|
-| Builds with MSVC, `/W4 /WX` | yes |
-| Pure logic (scene, store, values, fitting maths): native tests under ASan/UBSan | yes, `tools/build.py --test-only` |
-| Every engine export the module binds exists in game build 26402545 | yes, checked against the real DLLs (`--harness`) |
-| The two virtual-call slots read off the engine's code (Draw = 115, field range = 17) | yes, same check; they match the disassembly |
-| Module start-up, Bridge registration, the update tick, the script ABI both ways, the Lua library, timers, hot reload, release, the example script | yes, with the real binaries against a mock Bridge and no game (`--sim`) |
-| The module loads in the running game, finds both slots there, registers with the Bridge, and Crane binds to it | yes, in game on 2026-12-22 (build 26402545), from the logs |
-| The game accepts the drawing component and calls it, on the HUD and on the map | yes, in game on 2026-12-22 |
-| Images and colours come out as intended | yes for tinted blocks on the map (screenshots); text has not been reported on yet |
-| The game's map icons are read correctly (world and layer positions) | yes: the fit over 100 icons has error 0.00 and agrees with the level's extents |
-| Map markers land where they should and follow the map | **not yet**. The first in-game run drew them flat on the screen, near the icons but off and lagging. They are now drawn with the game's map effects, into the map texture; that ran in game on 2026-12-23 without an error, but how it looks has not been reported yet |
-| Text on the map | **not yet** |
-| World objects through the Bridge (containers, collectables), and the store | yes, in game on 2026-12-23: a script found and stored 83 of them, and read them back after a reload |
-| Stash rows, element names for inventory, stash and collectables | **not yet** |
-
-The first in-game session is therefore a test session, and `scripts/overlay_first_run.lua` is the script for it
-(see "First run"). `DLTBRuntimeBridge-Overlay.log` (next to the module) says what attached and what did not, every
-engine-facing call is guarded, and a fault switches the overlay off for the session instead of taking the game
-down. Back up your saves anyway.
 
 ## Installing
 
@@ -98,11 +73,11 @@ if not (ext and ext.available()) then return end
 local map = overlay.layer("map")
 map:marker{ world = { 250, 0, 150 }, image = "white", size = { 10, 10 }, color = "#ff9800", text = "Stash here" }
 
--- a line of text on the HUD
+-- A line of text on the HUD
 local hud = overlay.layer("hud")
 local line = hud:text{ space = "normalized", x = 0.02, y = 0.30, text = "hello", font_size = 16 }
 
--- something that changes: timers run while a session is playable
+-- Something that changes: timers run while a session is playable
 local seen = store.open("my_mod")
 ext.every(1.0, function()
   local boxes = game.world.find("Container", 60) or {}
@@ -124,13 +99,13 @@ local layer = overlay.layer(anchor [, { order = 0, opacity = 1, visible = true }
 
 An **anchor** is a place in the game's GUI. A layer is drawn there, by the game, whenever that place is on screen.
 
-| anchor | element | what world positions mean |
-|---|---|---|
-| `map` | the map's icon layer (`Menu3dMapLayer/locations`), drawn with the game's map effects | a spot on the map itself |
-| `map_screen` | the map screen (`Menu3dMap`) | the same spot, computed per frame from the game's icons |
-| `map_ui` | the map screen | none: for legends and panels that stay put |
-| `inventory`, `stash`, `collectables` | `MenuInventory`, `MenuStash`, `MenuCollectables` | none |
-| `hud` | `hud_screen` | through the game camera: a marker in the world |
+| anchor                               | element                                                                              | what world positions mean                               |
+| ------------------------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| `map`                                | the map's icon layer (`Menu3dMapLayer/locations`), drawn with the game's map effects | a spot on the map itself                                |
+| `map_screen`                         | the map screen (`Menu3dMap`)                                                         | the same spot, computed per frame from the game's icons |
+| `map_ui`                             | the map screen                                                                       | none: for legends and panels that stay put              |
+| `inventory`, `stash`, `collectables` | `MenuInventory`, `MenuStash`, `MenuCollectables`                                     | none                                                    |
+| `hud`                                | `hud_screen`                                                                         | through the game camera: a marker in the world          |
 
 `overlay.define_anchor(name, element_path [, projection [, effect [, text_effect]]])` adds your own, as does
 `[anchors]` in the INI. An anchor name nobody defined is taken as an element path. `overlay.anchors()` lists them
@@ -146,27 +121,27 @@ Items:
 local id = layer:marker{ ... }      -- an icon centred on its position, with a label under it
 local id = layer:text{ ... }
 local id = layer:image{ ... }
-local id = layer:rect{ ... }        -- an image that defaults to the solid "white"
+local id = layer:rect{ ... }        -- An image that defaults to the solid "white"
 local ids = layer:add_many("marker", { {...}, {...} })   -- one call, all or none
 layer:set(id, { ... })   layer:get(id)   layer:remove(id)   layer:clear()   layer:count()
 layer:show()   layer:hide()   layer:configure{ order = 5, opacity = 0.8 }   layer:destroy()
 ```
 
-| property | |
-|---|---|
-| `world = {x, y, z}` | a world position in metres; the item follows it. `x`, `y` then offset it |
-| `x`, `y`, `pos = {x, y}` | position, in `space` units |
-| `space` | `"local"` (the host element's layout units, the default), `"normalized"` (0..1 of the host), `"screen"` (pixels) |
-| `w`, `h`, `size = {w, h}` | size; an image with none takes its natural size |
-| `image` (or `icon`) | the name of a game image; `"white"` is a solid block to tint |
-| `text` (or `label`) | up to 127 bytes |
-| `color`, `text_color`, `outline_color` | `"#RRGGBB"`, `"#RRGGBBAA"`, `{r, g, b[, a]}` in 0..1, or a palette name such as `"menu_white"` |
-| `font`, `style`, `font_size` | a game font (`"Rajdhani"`, `"DIN Pro"`), a style (`"Bold"`, `"Medium"`, `"Cond Bold"`), a size |
-| `outline`, `shadow`, `uppercase` | text effects; `outline` may be a size |
-| `align`, `valign` | which edge sits on the position: `left/center/right`, `top/middle/bottom` |
-| `opacity`, `scale`, `rotation` | 0..1, a factor, degrees |
-| `visible`, `tag` | `tag` is yours and is not drawn |
-| `label_dx`, `label_dy` | where a marker's label sits relative to its icon |
+| property                               |                                                                                                                  |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `world = {x, y, z}`                    | a world position in metres; the item follows it. `x`, `y` then offset it                                         |
+| `x`, `y`, `pos = {x, y}`               | position, in `space` units                                                                                       |
+| `space`                                | `"local"` (the host element's layout units, the default), `"normalized"` (0..1 of the host), `"screen"` (pixels) |
+| `w`, `h`, `size = {w, h}`              | size; an image with none takes its natural size                                                                  |
+| `image` (or `icon`)                    | the name of a game image; `"white"` is a solid block to tint                                                     |
+| `text` (or `label`)                    | up to 127 bytes                                                                                                  |
+| `color`, `text_color`, `outline_color` | `"#RRGGBB"`, `"#RRGGBBAA"`, `{r, g, b[, a]}` in 0..1, or a palette name such as `"menu_white"`                   |
+| `font`, `style`, `font_size`           | a game font (`"Rajdhani"`, `"DIN Pro"`), a style (`"Bold"`, `"Medium"`, `"Cond Bold"`), a size                   |
+| `outline`, `shadow`, `uppercase`       | text effects; `outline` may be a size                                                                            |
+| `align`, `valign`                      | which edge sits on the position: `left/center/right`, `top/middle/bottom`                                        |
+| `opacity`, `scale`, `rotation`         | 0..1, a factor, degrees                                                                                          |
+| `visible`, `tag`                       | `tag` is yours and is not drawn                                                                                  |
+| `label_dx`, `label_dy`                 | where a marker's label sits relative to its icon                                                                 |
 
 A property the renderer does not know is an error naming it, and an item whose properties are refused is not
 added or changed at all.
@@ -206,15 +181,15 @@ the object it shows; `game.fields(object)` then lists that object's fields.
 
 Useful names, from the game's own data (build 26402545):
 
-| what | where |
-|---|---|
-| stash contents | `MenuStashControllerPH.m_StashItemsList` → `m_Categories` → `m_Items` → `GuiInventoryItemData` (`m_ItemName`, `m_ItemCount`, `m_ItemID`, `m_ItemType`); `game.stash()` walks this |
-| map icons | `Gui3dMapLocationData`: `m_FullTypeName`, `m_LocationType`, `m_Icon`, `m_Visible`, `m_WorldPos` (in the map's rotated frame; `game.map.icons()` adds `world`, the real position) |
-| map areas, with threat | `Menu3dMapControllerFT.m_AttributeAreas` → `m_Name`, `m_RegionName`, `m_ZoneThreatLevel`, `m_ZoneThreatLevelProgress` (0 very high … 4 reclaimed) |
-| collectable sets | `GuiCollectableGroupData`: `m_Name`, `m_Collected`, `m_Total` |
-| a container in the world | class `Container` / `ComplexContainer`: `m_State` (1 opened, 2 closed, 5 taken, 7 locked), `m_LootType`, `m_LootTier` |
-| a collectable in the world | class `CollectableObject`: `m_IsCollected` |
-| an item spawner | class `ItemSpawner`: `m_Taken` |
+| what                       | where                                                                                                                                                                             |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| stash contents             | `MenuStashControllerPH.m_StashItemsList` → `m_Categories` → `m_Items` → `GuiInventoryItemData` (`m_ItemName`, `m_ItemCount`, `m_ItemID`, `m_ItemType`); `game.stash()` walks this |
+| map icons                  | `Gui3dMapLocationData`: `m_FullTypeName`, `m_LocationType`, `m_Icon`, `m_Visible`, `m_WorldPos` (in the map's rotated frame; `game.map.icons()` adds `world`, the real position)  |
+| map areas, with threat     | `Menu3dMapControllerFT.m_AttributeAreas` → `m_Name`, `m_RegionName`, `m_ZoneThreatLevel`, `m_ZoneThreatLevelProgress` (0 very high … 4 reclaimed)                                 |
+| collectable sets           | `GuiCollectableGroupData`: `m_Name`, `m_Collected`, `m_Total`                                                                                                                     |
+| a container in the world   | class `Container` / `ComplexContainer`: `m_State` (1 opened, 2 closed, 5 taken, 7 locked), `m_LootType`, `m_LootTier`                                                             |
+| a collectable in the world | class `CollectableObject`: `m_IsCollected`                                                                                                                                        |
+| an item spawner            | class `ItemSpawner`: `m_Taken`                                                                                                                                                    |
 
 Two limits worth knowing before designing a tracker around this:
 
@@ -275,7 +250,7 @@ shading, printed names) into an off-screen texture, and then wraps that texture 
 camera. Inside the layer an icon sits at a fixed position that is a plain function of its world position (the
 level's map extents and rotation).
 
-So the `map` anchor attaches *inside that layer* and draws at those positions, and it draws with the same GUI
+So the `map` anchor attaches _inside that layer_ and draws at those positions, and it draws with the same GUI
 effects the game uses there: `mapicon` for images (the game's icons) and `mapicon2` for text (the names printed
 on the map). The effect is what sends a drawing into the map texture. That part matters: an immediate-mode
 drawing does not inherit the effect of the element it sits in, and without it lands flat on the screen, moved
