@@ -36,6 +36,9 @@ dltbx_value xr_fields(void *object, x_arena *a);
    holding an object comes back as a handle, a field holding objects as a list
    of handles. Returns 0 with *error when the field does not exist or cannot be read. */
 int xr_read(void *object, const char *field, dltbx_value *out, x_arena *a, const char **error);
+/* The same for a field already looked up in the object's class, with none of the checks that the object is one: for
+   objects the engine itself has just handed out, many at a time. */
+int xr_read_field(void *object, const void *field, unsigned type, dltbx_value *out, x_arena *a, const char **error);
 const char *xr_type_name(unsigned type);
 
 #endif

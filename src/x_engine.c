@@ -16,7 +16,7 @@ const char *xe_symbol(int index) { return g_bindings[index].symbol; }
 const char *xe_name(int index) { return g_bindings[index].name; }
 int xe_group(int index) { return g_bindings[index].group; }
 const char *xe_group_name(int group) {
-    static const char *const names[XG_COUNT] = {"gui", "immediate-mode drawing", "reflection", "map"};
+    static const char *const names[XG_COUNT] = {"gui", "immediate-mode drawing", "reflection", "map", "world search"};
     return (group >= 0 && group < XG_COUNT) ? names[group] : "?";
 }
 

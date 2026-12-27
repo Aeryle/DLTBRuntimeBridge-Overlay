@@ -125,6 +125,19 @@ function game.world.components(handle) return q("world.components", handle) end
 function game.world.position() return q("world.position") end
 function game.world.zone() return q("world.zone") end
 
+-- The world, asked directly: several classes in one search, with fields, nearest first. Returns { objects = {...}, matched = n,
+-- seen = n, id = n }, each object { class =, match = the name asked for, x =, y =, z =, distance =, <field> = value }.
+-- Far cheaper than find + read per object. scan_more hands out the rest of the same answer, until the next scan.
+function game.world.scan(classes, radius, fields, limit)
+  return q("world.scan", type(classes) == "table" and classes or { classes }, radius, fields, limit)
+end
+function game.world.scan_more(id, skip, limit) return q("world.scan_more", id, skip, limit) end
+-- Restored Land: the zone's cleared squares and what the square you stand in still needs. nil outside every zone,
+-- nil and why when it cannot be read.
+function game.world.progress() return q("world.progress") end
+-- Restored Land: the living infected around you that count towards clearing.
+function game.world.enemies(radius) return q("world.enemies", radius) end
+
 function game.inventory() return q("inventory.list") end
 
 -- Item lists of a screen that shows them (stash, inventory), while it is open.

@@ -285,6 +285,55 @@ function game.world.position() end
 ---@return {tier: integer, progress: number, generation: integer}?
 function game.world.zone() end
 
+---@class dltbx.Scan
+---@field objects table[] {class, match, x, y, z, distance, <the fields asked for>}, nearest first
+---@field matched integer how many there were in all
+---@field seen integer how many objects of any class the search went through
+---@field id integer for scan_more
+---Objects of several classes (derived classes included) near the player, with fields, in one engine search.
+---Much cheaper than find and read. Only what the game has streamed in. No handles.
+---@param classes string|string[] at most 16
+---@param radius? number metres, up to 5000 (100)
+---@param fields? string[] at most 16; a field an object does not have is left out
+---@param limit? integer at most 2048 (512); the rest is there for scan_more
+---@return dltbx.Scan? scan
+---@return string? why
+function game.world.scan(classes, radius, fields, limit) end
+---More of the last scan's objects, without searching again. Fails once another scan was made.
+---@param id integer
+---@param skip integer
+---@param limit? integer at most 2048 (512)
+---@return table[]? objects
+---@return string? why
+function game.world.scan_more(id, skip, limit) end
+
+---@class dltbx.Square
+---@field id integer
+---@field state "new"|"cleared"|"active"
+---@field most integer the most infected it has had alive at once
+---@field killed integer
+---@field alive integer
+---@field kills_left integer until the game counts it as cleared
+---@class dltbx.Progress
+---@field region string the game's name, "Region_Old_Town"
+---@field kills integer counts up with each kill near you; compare with the last value
+---@field squares integer
+---@field cleared integer
+---@field visited integer
+---@field level? integer 0 very high, 1 high, 2 moderate, 3 low, 4 reclaimed
+---@field reclaimed? boolean
+---@field squares_left? integer squares to clear until the zone is reclaimed
+---@field square? dltbx.Square the 15 m square you stand in; absent where there is nothing to clear
+---Restored Land: how far the zone you are in is cleared. Reads private game data, only on game builds it recognises.
+---@return dltbx.Progress? progress nil without a reason outside every zone
+---@return string? why
+function game.world.progress() end
+---The living infected near you that count towards clearing.
+---@param radius? number metres, up to 500 (60)
+---@return {type: string, kind: "normal"|"special"|"volatile"|"chimera"|"human"|"unknown"|"unseen", here: boolean, x: number, y: number, z: number, distance: number}[]? enemies `here`: counts for the square you stand in; "unseen": counted, but not in the world yet
+---@return string? why
+function game.world.enemies(radius) end
+
 ---------------------------------------------------------------- store
 
 ---@class dltbx.Store

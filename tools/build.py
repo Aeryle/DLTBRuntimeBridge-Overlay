@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build"
 SOURCES = ["x_main.c", "x_script.c", "x_overlay.c", "x_map.c", "x_fit.c", "x_gui.c", "x_rtti.c", "x_engine.c",
-           "x_log.c", "x_scene.c", "x_store.c", "x_value.c"]
+           "x_log.c", "x_scene.c", "x_store.c", "x_value.c", "x_world.c", "x_zone.c"]
 PURE = ["x_value.c", "x_scene.c", "x_store.c", "x_fit.c"]
 OUTPUT = "DLTBRuntimeBridge-Overlay.asi"
 
@@ -100,7 +100,8 @@ def build(debug: bool) -> Path:
     return BUILD / OUTPUT
 
 
-HARNESS = ["x_engine.c", "x_gui.c", "x_rtti.c", "x_overlay.c", "x_map.c", "x_fit.c", "x_log.c", "x_scene.c", "x_value.c"]
+HARNESS = ["x_engine.c", "x_gui.c", "x_rtti.c", "x_overlay.c", "x_map.c", "x_fit.c", "x_log.c", "x_scene.c", "x_value.c", "x_world.c",
+           "x_zone.c"]
 
 
 def harness(game_bin: str) -> int:

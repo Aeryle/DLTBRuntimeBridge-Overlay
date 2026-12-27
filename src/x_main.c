@@ -16,6 +16,8 @@
 #include "x_script.h"
 #include "x_store.h"
 #include "x_version.h"
+#include "x_world.h"
+#include "x_zone.h"
 #include "../include/DLTBOverlayAPI.h"
 #include "../third_party/DLTBRuntimeBridgeAPI3.h"
 #include <stdio.h>
@@ -248,10 +250,12 @@ static DWORD WINAPI worker_thread(LPVOID unused) {
         xl_log(XL_WARN, "%u engine export(s) are missing in this game build; the parts that need them are switched off", g_eng.missing);
     }
     xr_init();
+    if (!xz_init(GetModuleHandleW(L"gamedll_ph_x64_rwdi.dll"))) xl_log(XL_WARN, "zone progress is off: %s", xz_unavailable_reason());
     if (!xo_init()) xl_log(XL_WARN, "overlay renderer unavailable: %s", xo_unavailable_reason());
     load_configuration();
     InterlockedExchange(&g_ready, 1);
-    xl_log(XL_INFO, "ready: overlay %s, gui %s, reflection %s", xo_available() ? "on" : "off", g_eng.group_ok[XG_GUI] ? "on" : "off", xr_ready() ? "on" : "off");
+    xl_log(XL_INFO, "ready: overlay %s, gui %s, reflection %s, world search %s, zone progress %s", xo_available() ? "on" : "off", g_eng.group_ok[XG_GUI] ? "on" : "off",
+           xr_ready() ? "on" : "off", xw_ready() ? "on" : "off", xz_ready() ? "on" : "off");
 
     while (!connect_to_bridge()) {
         if (WaitForSingleObject(g_stop, 500) != WAIT_TIMEOUT) return 0;

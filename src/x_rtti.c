@@ -187,14 +187,17 @@ static int read_reference(void *object, const void *field, dltbx_value *out, x_a
 }
 
 int xr_read(void *object, const char *name, dltbx_value *out, x_arena *a, const char **error) {
-    __declspec(align(16)) unsigned char variant[0x80];
     const void *rtti = class_of(object), *field;
-    unsigned type;
     *out = xv_nil();
     if (!rtti) { *error = "not a reflected object"; return 0; }
     field = xe_rtti_find_field(rtti, name);
     if (!field || !xe_readable(field, 0x20)) { *error = "no such field"; return 0; }
-    type = xe_field_type(field);
+    return xr_read_field(object, field, xe_field_type(field), out, a, error);
+}
+
+int xr_read_field(void *object, const void *field, unsigned type, dltbx_value *out, x_arena *a, const char **error) {
+    __declspec(align(16)) unsigned char variant[0x80];
+    *out = xv_nil();
     memset(variant, 0, sizeof variant);
     xe_variant_init(variant);
     if (!xe_field_value(field, object, variant)) return read_reference(object, field, out, a, error);

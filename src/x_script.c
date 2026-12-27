@@ -8,6 +8,8 @@
 #include "x_overlay.h"
 #include "x_rtti.h"
 #include "x_store.h"
+#include "x_world.h"
+#include "x_zone.h"
 #include "../third_party/DLTBRuntimeBridgeAPI3.h"
 #include <stdio.h>
 #include <string.h>
@@ -90,6 +92,9 @@ static int op_info(op_ctx *c) {
     if (!xo_available()) xv_map_put(&m, "overlay_reason", xv_str(c->a, xo_unavailable_reason()));
     xv_map_put(&m, "gui", xv_bool(g_eng.group_ok[XG_GUI]));
     xv_map_put(&m, "reflection", xv_bool(xr_ready()));
+    xv_map_put(&m, "world_search", xv_bool(xw_ready()));
+    xv_map_put(&m, "zone_progress", xv_bool(xz_ready()));
+    if (!xz_ready()) xv_map_put(&m, "zone_progress_reason", xv_str(c->a, xz_unavailable_reason()));
     xv_map_put(&m, "bridge", xv_bool(g_bridge != NULL));
     xv_map_put(&m, "missing_exports", xv_int(g_eng.missing));
     xv_map_put(&m, "tick", xv_int(g_tick));
@@ -623,17 +628,60 @@ static int op_world_components(op_ctx *c) {
     return 1;
 }
 
-static int op_world_position(op_ctx *c) {
+/* Where the player looks from: the centre of everything asked about "around the player". */
+static int view_position(op_ctx *c, x_vec3 *at) {
     float p[3] = {0, 0, 0};
     dltb_status status;
-    xv_builder m;
     if (!need_bridge(c, DLTB_API3_ROOT_HAS(g_bridge, world) && g_bridge->world && DLTB_API3_DOMAIN_HAS(g_bridge->world, dltb_ns_world, view_position))) return 0;
     status = g_bridge->world->view_position(g_client, p);
     if (status != DLTB_OK) FAIL(status_text(status));
+    at->x = p[0]; at->y = p[1]; at->z = p[2];
+    return 1;
+}
+
+static int op_world_position(op_ctx *c) {
+    x_vec3 at;
+    xv_builder m;
+    if (!view_position(c, &at)) return 0;
     xv_map_begin(&m, c->a, 3);
-    xv_map_put(&m, "x", xv_num(p[0])); xv_map_put(&m, "y", xv_num(p[1])); xv_map_put(&m, "z", xv_num(p[2]));
+    xv_map_put(&m, "x", xv_num(at.x)); xv_map_put(&m, "y", xv_num(at.y)); xv_map_put(&m, "z", xv_num(at.z));
     c->result = xv_end(&m);
     return 1;
+}
+
+static int op_world_scan(op_ctx *c) {
+    x_vec3 at;
+    double radius = xv_to_num(ARG(1), 100.0);
+    int64_t limit = xv_to_int(ARG(3), 512);
+    if (!ARG(0) || ARG(0)->type != DLTBX_LIST) FAIL("world.scan expects ({class names} [, radius_m [, {field names} [, limit]]])");
+    if (!(radius > 0.0 && radius <= 5000.0)) FAIL("world.scan: the radius is 0 to 5000 metres");
+    if (limit < 0) FAIL("world.scan: the limit cannot be negative");
+    if (limit > 2048) limit = 2048;
+    if (!xw_ready()) FAIL("this game build does not offer the world search");
+    if (!view_position(c, &at)) return 0;
+    return xw_scan(&at, ARG(0), (float)radius, ARG(2), (uint32_t)limit, &c->result, c->a, &c->error);
+}
+
+static int op_world_scan_more(op_ctx *c) {
+    int64_t id = xv_to_int(ARG(0), 0), skip = xv_to_int(ARG(1), 0), limit = xv_to_int(ARG(2), 512);
+    if (id <= 0 || skip < 0 || limit < 0) FAIL("world.scan_more expects (id of a scan, skip [, limit])");
+    if (limit > 2048) limit = 2048;
+    if (skip > 1000000) skip = 1000000;
+    return xw_scan_more((uint32_t)id, (uint32_t)skip, (uint32_t)limit, &c->result, &c->error);
+}
+
+static int op_world_progress(op_ctx *c) {
+    x_vec3 at;
+    if (!xz_ready()) FAIL(xz_unavailable_reason());
+    return view_position(c, &at) && xz_progress(&at, &c->result, c->a, &c->error);
+}
+
+static int op_world_enemies(op_ctx *c) {
+    x_vec3 at;
+    double radius = xv_to_num(ARG(0), 60.0);
+    if (!(radius > 0.0 && radius <= 500.0)) FAIL("world.enemies: the radius is 0 to 500 metres");
+    if (!xz_ready()) FAIL(xz_unavailable_reason());
+    return view_position(c, &at) && xz_enemies(&at, (float)radius, &c->result, c->a, &c->error);
 }
 
 static int op_world_zone(op_ctx *c) {
@@ -829,6 +877,8 @@ static const op_entry g_ops[] = {
     {"game.fields", op_game_fields}, {"game.read", op_game_read}, {"game.read_many", op_game_read_many}, {"game.rows", op_game_rows},
     {"world.find", op_world_find}, {"world.read", op_world_read}, {"world.class", op_world_class},
     {"world.components", op_world_components}, {"world.position", op_world_position}, {"world.zone", op_world_zone},
+    {"world.scan", op_world_scan}, {"world.scan_more", op_world_scan_more},
+    {"world.progress", op_world_progress}, {"world.enemies", op_world_enemies},
     {"inventory.list", op_inventory_list},
     {"map.state", op_map_state}, {"map.configure", op_map_configure}, {"map.icons", op_map_icons},
     {"store.get", op_store_get}, {"store.set", op_store_set}, {"store.set_many", op_store_set_many}, {"store.keys", op_store_keys}, {"store.items", op_store_items},

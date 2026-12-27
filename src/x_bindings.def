@@ -4,7 +4,7 @@
  *
  * X(group, name, "decorated export")
  *
- * Nothing here is an address. The game exports its GUI and reflection classes
+ * Nothing here is an address (x_zone.c is the one file that needs more). The game exports its GUI and reflection classes
  * by name from engine_x64_rwdi.dll, so a game update that moves code does not
  * break these; an update that renames or removes one makes that group refuse to
  * start. tools/make_release.py lists them all in overlay.json, so an
@@ -115,6 +115,11 @@ X(RTTI, variant_to_string, "?ToString@Variant@CRTTIField@@QEBA?AV?$string_base@D
 X(RTTI, gamedata_serialize, "?Serialize@CGameData@gui@@QEBA?AV?$string_base@D@ttl@@XZ") /* ttl::string CGameData::Serialize(void)const */
 X(RTTI, crttiobj_get_class_name, "?GetClassNameA@CRTTIObject@@QEBAPEBDXZ") /* char const * CRTTIObject::GetClassNameA(void)const */
 X(RTTI, crtti_find_field_at_offset, "?FindFieldAtOffset@CRTTI@@QEBAPEBVCRTTIField@@I@Z") /* CRTTIField const * CRTTI::FindFieldAtOffset(unsigned int)const */
+
+/* ---- the loaded world ---- */
+X(WORLD, cbs_get_level, "?GetILevel@cbs@@YAPEAVILevel@@UWorldIndex@1@@Z") /* ILevel * cbs::GetILevel(cbs::WorldIndex) */
+X(WORLD, level_find_in_radius, "?FindObjectsInRadius@ILevel@@QEAA_NPEAV?$vector@PEAVIControlObject@@V?$heap_allocator@PEAVIControlObject@@@vector_allocators@ttl@@$00@ttl@@AEBVvec3@@MPEBVCRTTI@@_NPEAH@Z") /* bool ILevel::FindObjectsInRadius(ttl::vector<IControlObject *> *,vec3 const &,float,CRTTI const *,bool,int *) */
+X(WORLD, control_get_world_xform, "?GetWorldXform@IControlObject@@QEBAAEBVmtx34@@XZ") /* mtx34 const & IControlObject::GetWorldXform(void)const */
 
 /* ---- engine_core_x64_rwdi.dll ---- */
 XCORE(RTTI, ttl_string_destroy, "?destroy@?$string_internals@D@ttl@@QEAAX_N@Z") /* void ttl::string_internals<char>::destroy(bool) */

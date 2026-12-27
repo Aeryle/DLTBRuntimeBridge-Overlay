@@ -47,7 +47,7 @@ itself is the last check: it stays off when the Bridge refuses it or a function 
 
 Enable `scripts/overlay_first_run.lua`, load a save, and look at three things:
 
-1. **The HUD.** A line of white text on the left, `DLTBRuntimeBridge-Overlay 0.2.0` and a counter that goes up once a
+1. **The HUD.** A line of white text on the left, `DLTBRuntimeBridge-Overlay 0.3.0` and a counter that goes up once a
    second. That is the renderer, the fonts and the timers.
 2. **The map.** A small magenta square on the top right corner of every icon the game draws, and a cyan one
    with "YOU" under it on your position, all staying put on the map while you pan, zoom and tilt. That is the
@@ -157,8 +157,25 @@ local items = game.inventory()        -- the player's inventory, through the Bri
 local boxes = game.world.find("Container", 100)        -- { {handle=, x=, y=, z=, distance=}, ... }
 local state = game.world.read(boxes[1].handle, "m_State", "int")
 local zone  = game.world.zone()       -- { tier=, progress= } of the zone the player is in
+local scan  = game.world.scan({ "Container", "ItemSpawner" }, 120, { "m_State", "m_Taken" })   -- see below
+local block = game.world.progress()   -- Restored Land: squares cleared and left, kills left in this square
+local alive = game.world.enemies(60)  -- Restored Land: { {type=, kind=, here=, x=, y=, z=, distance=}, ... }
 local icons = game.map.icons()        -- the game's own map icons while the map is open, each with .world
 ```
+
+`game.world.scan(classes, radius, fields, limit)` is the one to use for anything done regularly. It searches once for all
+the classes, derived ones included, and brings the fields along: `{ objects = { {class=, match=, x=, y=, z=, distance=,
+<fields>}, ... }, matched=, seen=, id= }`, nearest first. What did not fit the limit is there for
+`game.world.scan_more(id, skip, limit)`, without another search. `find` goes through the Bridge, which answers for one
+class at a time, checks every object with system calls and has 64 handles to give out: four of those in one update are
+a visible stutter.
+
+`game.world.progress()` returns `{ region=, squares=, cleared=, visited=, squares_left=, level=, reclaimed=, kills=,
+square = { id=, state=, most=, killed=, alive=, kills_left= } }`. Restored Land is cut into squares of 15 m; one is cleared
+when enough of the infected it had are dead, and a zone is reclaimed when enough squares are. `kills` counts up with each
+kill near the player. `game.world.enemies(radius)` lists the living infected that count, with `kind` one of `normal`,
+`special`, `volatile`, `chimera`, `human`, `unknown`, or `unseen` for one the game counts in this square but has not put
+into the world. Both work only on game builds they recognise (see "How it works").
 
 The general tools under those:
 
@@ -193,7 +210,7 @@ Useful names, from the game's own data (build 26402545):
 
 Two limits worth knowing before designing a tracker around this:
 
-- **The world is only what is loaded.** `game.world.find` sees objects the game has streamed in around the
+- **The world is only what is loaded.** `game.world.scan` and `find` see objects the game has streamed in around the
   player. Nothing readable lists every container on the map, so a tracker learns the map as you walk it. (The
   game's own record of what you have looted is a set of object ids in the session, with no positions, at an
   unreflected offset. This module does not read it.)
@@ -233,9 +250,15 @@ start-up; if an update moves it the module follows, and if the call site is not 
 to start rather than guess.
 
 **Reading** goes through the engine's reflection (`CRTTI`), by class and field name, with the engine's exported
-lookup functions. Nothing here knows an offset inside a game object.
+lookup functions, with no offset of ours inside a game object.
 
-**Everything is bound by name.** The module uses 98 functions the engine exports. A missing one switches off the
+**Zone progress is the exception.** The game publishes nothing about its squares and kills, so `src/x_zone.c`, and only
+that file, reads private structures of `gamedll_ph_x64_rwdi.dll` at known offsets. Each offset is spelled out by a piece of
+the game's own code, 18 in all, and every piece has to be found exactly once in the loaded DLL. If a game update
+changes one, `game.world.progress` and `game.world.enemies` say so and stay off, and the rest of the module is unaffected.
+It writes nothing. `game.info().zone_progress` tells whether it is on.
+
+**Everything else is bound by name.** The module uses 101 functions the engine exports. A missing one switches off the
 part that needs it and is named in the log. `python tools/build.py --harness "<game>\ph_ft\work\bin\x64"`
 checks a game build in a second, without starting the game.
 
@@ -276,7 +299,7 @@ Restored Land).
 
     python tools/build.py                      build/DLTBRuntimeBridge-Overlay.asi  (Visual Studio's C++ tools; Windows or WSL)
     python tools/build.py --test-only          native tests of the pure modules (gcc or clang)
-    python tools/build.py --harness <bin dir>  bindings and slots against a real game build, offline
+    python tools/build.py --harness <bin dir>  bindings, slots and zone data against a real game build, offline
     python tools/build_crane.py                build/DLTBRuntimeCrane.asi, from the fork, for the next line
     python tools/build.py --sim <bin dir>      both modules against a mock Bridge and a Lua test, offline
     python tools/build.py --sim <bin dir> --script <file>   the same, then a script of your own in the mock world

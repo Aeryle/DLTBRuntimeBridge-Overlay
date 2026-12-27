@@ -13,7 +13,7 @@
 #include <stdint.h>
 #include "x_ttl.h"
 
-enum { XG_GUI = 0, XG_IM = 1, XG_RTTI = 2, XG_MAP = 3, XG_COUNT = 4 };
+enum { XG_GUI = 0, XG_IM = 1, XG_RTTI = 2, XG_MAP = 3, XG_WORLD = 4, XG_COUNT = 5 };
 
 enum {
 #define X(group, name, symbol) XB_##name,

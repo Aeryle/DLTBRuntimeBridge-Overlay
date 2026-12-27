@@ -3,7 +3,7 @@
 #ifndef X_VERSION_H
 #define X_VERSION_H
 #define XO_VERSION_MAJOR 0
-#define XO_VERSION_MINOR 2
+#define XO_VERSION_MINOR 3
 #define XO_VERSION_PATCH 0
-#define XO_VERSION "0.2.0"
+#define XO_VERSION "0.3.0"
 #endif
