@@ -28,5 +28,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create "$TAG" dist/*.zip dist/overlay.json dist/SHA256SUMS.txt --verify-tag --generate-notes \
-            --title "DLTBRuntimeBridge-Overlay $TAG"
+          assets=(dist/*.zip dist/overlay.json dist/SHA256SUMS.txt)
+          # Creating the release on GitHub also pushes the tag, so it may already exist: keep its notes, add the files.
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "${assets[@]}" --clobber
+          else
+            gh release create "$TAG" "${assets[@]}" --verify-tag --generate-notes \
+              --title "DLTBRuntimeBridge-Overlay $TAG"
+          fi
